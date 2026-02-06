@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UTM 파라미터 완벽 가이드 - 바디바디</title>
+<style>
+  /* ========== 기본 스타일 ========== */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f5f5f7;
+    color: #1d1d1f;
+    padding: 20px;
+    max-width: 1000px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 32px;
+    margin-bottom: 8px;
+    color: #1d1d1f;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: #86868b;
+    font-size: 16px;
+    margin-bottom: 40px;
+  }
+
+  /* ========== 섹션 스타일 ========== */
+  .section {
+    background: #fff;
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  .section-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: #0071e3;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .section-title::after {
+    content: '▼';
+    font-size: 14px;
+    transition: transform 0.3s;
+  }
+
+  .section-title.collapsed::after {
+    transform: rotate(-90deg);
+  }
+
+  .section-content {
+    display: block;
+  }
+
+  .section-content.collapsed {
+    display: none;
+  }
+
+  .subsection-title {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 24px 0 12px 0;
+    color: #1d1d1f;
+  }
+
+  /* ========== 비교 박스 ========== */
+  .comparison-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 20px 0;
+  }
+
+  .bad-box {
+    background: #fff5f5;
+    border: 2px solid #ff3b30;
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .good-box {
+    background: #f0fdf4;
+    border: 2px solid #30d158;
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .box-header {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bad-box .box-header { color: #ff3b30; }
+  .good-box .box-header { color: #30d158; }
+
+  /* ========== 코드 블록 ========== */
+  .code-block {
+    background: #f5f5f7;
+    border-radius: 8px;
+    padding: 16px;
+    font-family: 'Monaco', 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-x: auto;
+    margin: 12px 0;
+    position: relative;
+  }
+
+  .copy-code-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: #0071e3;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .copy-code-btn:hover {
+    background: #0077ed;
+  }
+
+  .copy-code-btn.copied {
+    background: #30d158;
+  }
+
+  /* ========== 테이블 ========== */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+
+  th {
+    background: #f5f5f7;
+    padding: 12px;
+    text-align: left;
+    font-weight: 600;
+    border-bottom: 2px solid #d2d2d7;
+  }
+
+  td {
+    padding: 12px;
+    border-bottom: 1px solid #e5e5ea;
+  }
+
+  tr:hover {
+    background: #f9f9f9;
+  }
+
+  /* ========== 아이콘 ========== */
+  .icon {
+    font-size: 24px;
+  }
+
+  /* ========== 리스트 스타일 ========== */
+  ul, ol {
+    margin: 12px 0;
+    padding-left: 24px;
+  }
+
+  li {
+    margin: 8px 0;
+  }
+
+  /* ========== FAQ 스타일 ========== */
+  .faq-item {
+    background: #f5f5f7;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 12px 0;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .faq-item:hover {
+    background: #e8e8ed;
+  }
+
+  .faq-question {
+    font-weight: 600;
+    color: #0071e3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .faq-answer {
+    margin-top: 12px;
+    display: none;
+    color: #1d1d1f;
+    line-height: 1.6;
+  }
+
+  .faq-answer.show {
+    display: block;
+  }
+
+  /* ========== 체크리스트 ========== */
+  .checklist {
+    background: #f5f5f7;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 16px 0;
+  }
+
+  .checklist-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+  }
+
+  .checklist-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+  }
+
+  /* ========== 하이라이트 ========== */
+  .highlight {
+    background: #fff3cd;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .highlight-success {
+    background: #d1f4e0;
+    color: #198754;
+  }
+
+  .highlight-danger {
+    background: #f8d7da;
+    color: #dc3545;
+  }
+
+  /* ========== 플로우차트 ========== */
+  .flow-chart {
+    background: #fff;
+    border: 2px solid #d2d2d7;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 20px 0;
+    text-align: center;
+  }
+
+  .flow-step {
+    background: #f5f5f7;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 12px auto;
+    max-width: 400px;
+  }
+
+  .flow-arrow {
+    font-size: 24px;
+    margin: 8px 0;
+  }
+
+  /* ========== 제품 테이블 검색 ========== */
+  .search-box {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #d2d2d7;
+    border-radius: 8px;
+    font-size: 15px;
+    margin-bottom: 16px;
+  }
+
+  .search-box:focus {
+    outline: none;
+    border-color: #0071e3;
+  }
+
+  /* ========== 반응형 ========== */
+  @media (max-width: 768px) {
+    body {
+      padding: 12px;
+    }
+
+    .comparison-box {
+      grid-template-columns: 1fr;
+    }
+
+    h1 {
+      font-size: 24px;
+    }
+
+    .section {
+      padding: 20px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1>📊 UTM 파라미터 완벽 가이드</h1>
+<p class="subtitle">바디바디 팀을 위한 UTM 기초부터 실전 활용까지</p>
+
+<!-- ========== 섹션 1: UTM이란? ========== -->
+<div class="section">
+  <h2 class="section-title" onclick="toggleSection(this)">1. UTM이란? (기초 개념)</h2>
+  <div class="section-content">
+    <p><strong>UTM (Urchin Tracking Module)</strong>은 URL에 추가하는 추적 파라미터입니다.</p>
+
+    <h3 class="subsection-title">왜 필요한가요?</h3>
+    <ul>
+      <li>✅ <strong>광고 성과 측정</strong>: 어느 플랫폼(메타/구글/네이버)에서 가장 많이 팔렸나?</li>
+      <li>✅ <strong>예산 최적화</strong>: ROAS 낮은 광고는 중단, 높은 광고는 예산 증액</li>
+      <li>✅ <strong>제품별 분석</strong>: 릴렉스틱 vs 마사지기 어떤 제품이 광고 효과 좋나?</li>
+      <li>✅ <strong>소재별 분석</strong>: 영상 vs 이미지, 어떤 소재가 전환율 높나?</li>
+    </ul>
+
+    <h3 class="subsection-title">5가지 UTM 파라미터</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>파라미터</th>
+          <th>의미</th>
+          <th>예시</th>
+          <th>필수</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>utm_source</strong></td>
+          <td>어느 플랫폼?</td>
+          <td>meta, google, naver</td>
+          <td>✅</td>
+        </tr>
+        <tr>
+          <td><strong>utm_medium</strong></td>
+          <td>어떤 광고 유형?</td>
+          <td>cpc, video, display</td>
+          <td>✅</td>
+        </tr>
+        <tr>
+          <td><strong>utm_campaign</strong></td>
+          <td>캠페인 식별자</td>
+          <td>260206_판매_캠페인_새해_릴렉스틱</td>
+          <td>✅</td>
+        </tr>
+        <tr>
+          <td><strong>utm_term</strong></td>
+          <td>검색 키워드</td>
+          <td>마사지기, 다이어트</td>
+          <td>⭕ (선택)</td>
+        </tr>
+        <tr>
+          <td><strong>utm_content</strong></td>
+          <td>광고 소재 구분</td>
+          <td>릴렉스틱_영상_신년특가_일반</td>
+          <td>✅</td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+</div>
+
+<!-- ========== 섹션 1.5: 구식 vs 최신 비교 ========== -->
+<div class="section">
+  <h2 class="section-title" onclick="toggleSection(this)">1.5. 구식 링크 vs 최신 UTM 링크 비교</h2>
+  <div class="section-content">
+    <p style="color: #86868b; font-size: 14px; margin-bottom: 20px;">
+      기존에 사용하던 방식과 새로운 방식을 비교해보세요. 안 바꿔도 장사는 되지만, 바꾸면 더 좋습니다.
+    </p>
+
+    <div class="comparison-box">
+      <div class="bad-box" style="background: #c0c0c0; border: 3px solid #808080; font-family: 'MS Sans Serif', Arial;">
+        <div class="box-header" style="background: #000080; color: #fff; padding: 4px 8px; margin: -20px -20px 16px -20px;">
+          <span style="font-size: 16px;">🖥️</span>
+          <span style="font-size: 14px;">구식 방식 (Windows 95 스타일)</span>
+        </div>
+        <div class="code-block" style="font-size: 11px; background: #fff; border: 2px inset #808080; font-family: 'Courier New';">
+https://barybody.com/product/detail.html?
+  product_no=985&cate_no=229
+  &cafe_mk=ue_260112_ball_w_6_2
+        </div>
+        <strong style="font-size: 13px;">한계:</strong>
+        <ul style="font-size: 13px; margin-top: 8px;">
+          <li>카페24에서만 작동</li>
+          <li>GA4 사용 시 추적 불가</li>
+          <li>메타/구글/네이버 구분 안 됨</li>
+          <li>암호 같은 코드 (ue_260112...)</li>
+        </ul>
+      </div>
+
+      <div class="good-box" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); border: 2px solid #0078d4; box-shadow: 0 4px 20px rgba(0,120,212,0.15);">
+        <div class="box-header" style="color: #0078d4;">
+          <span class="icon" style="font-size: 20px;">✨</span>
+          <span style="font-weight: 700;">최신 방식 (Windows 11 스타일)</span>
+        </div>
+        <div class="code-block" style="font-size: 11px; background: rgba(255,255,255,0.9); backdrop-filter: blur(10px); border: 1px solid rgba(0,120,212,0.2); box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+https://barybody.com/product/detail.html?
+  product_no=985&cate_no=229
+  &utm_source=meta
+  &utm_medium=cpc
+  &utm_campaign=260112_판매_캠페인_겨울_릴렉스틱볼
+  &utm_content=릴렉스틱볼_영상_특가_일반
+        </div>
+        <strong style="font-size: 13px;">개선점:</strong>
+        <ul style="font-size: 13px; margin-top: 8px;">
+          <li>모든 분석 도구 호환 (GA4 포함)</li>
+          <li>메타/구글/네이버 명확히 구분</li>
+          <li>캠페인 정보 한눈에 파악</li>
+          <li>자사몰 리뉴얼 후에도 사용 가능</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="subsection-title">비교 요약표</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>항목</th>
+          <th>구식 (cafe_mk)</th>
+          <th>최신 (UTM)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>표준 준수</td>
+          <td>❌ 비표준</td>
+          <td>✅ 표준</td>
+        </tr>
+        <tr>
+          <td>GA4 지원</td>
+          <td>❌ 불가</td>
+          <td>✅ 완벽 지원</td>
+        </tr>
+        <tr>
+          <td>플랫폼 구분</td>
+          <td>❌ 불가</td>
+          <td>✅ utm_source로 구분</td>
+        </tr>
+        <tr>
+          <td>정보 상세도</td>
+          <td>❌ 낮음</td>
+          <td>✅ 매우 높음</td>
+        </tr>
+        <tr>
+          <td>미래 호환</td>
+          <td>❌ 불가</td>
+          <td>✅ 완벽 호환</td>
+        </tr>
+        <tr>
+          <td>다중 매체</td>
+          <td>❌ 불가</td>
+          <td>✅ 모든 매체 지원</td>
+        </tr>
+        <tr>
+          <td>분석 도구</td>
+          <td>⚠️ 카페24만</td>
+          <td>✅ 모든 도구</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="background: #f5f5f7; padding: 16px; border-radius: 8px; margin-top: 20px; color: #6e6e73;">
+      <strong style="color: #1d1d1f;">요약:</strong> 최신 UTM 방식이 더 정확하고 호환성도 좋습니다. 여유 있을 때 바꾸면 됩니다.
+    </div>
+  </div>
+</div>
+
+<script>
+// 섹션 접기/펼치기
+function toggleSection(titleElement) {
+  const content = titleElement.nextElementSibling;
+  content.classList.toggle('collapsed');
+  titleElement.classList.toggle('collapsed');
+}
+
+// FAQ 토글
+function toggleFAQ(element) {
+  const answer = element.querySelector('.faq-answer');
+  answer.classList.toggle('show');
+}
+
+// 코드 복사
+function copyCode(button, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    button.textContent = '복사 완료!';
+    button.classList.add('copied');
+    setTimeout(() => {
+      button.textContent = '복사';
+      button.classList.remove('copied');
+    }, 1500);
+  });
+}
+
+// 제품 검색
+function searchProducts(input) {
+  const filter = input.value.toLowerCase();
+  const table = document.getElementById('productTable');
+  const rows = table.getElementsByTagName('tr');
+
+  for (let i = 1; i < rows.length; i++) {
+    const cells = rows[i].getElementsByTagName('td');
+    const productName = cells[0].textContent.toLowerCase();
+
+    if (productName.includes(filter)) {
+      rows[i].style.display = '';
+    } else {
+      rows[i].style.display = 'none';
+    }
+  }
+}
+// 제품 검색
+function searchProducts(input) {
+  const filter = input.value.toLowerCase();
+  const table = document.getElementById('productTable');
+  const rows = table.getElementsByTagName('tr');
+
+  for (let i = 1; i < rows.length; i++) {
+    const cells = rows[i].getElementsByTagName('td');
+    const productName = cells[0].textContent.toLowerCase();
+
+    if (productName.includes(filter)) {
+      rows[i].style.display = '';
+    } else {
+      rows[i].style.display = 'none';
+    }
+  }
+}
+</script>
+
+<!-- ========== 섹션 2: 바디바디 UTM 구조 ========== -->
+<div class="section">
+  <h2 class="section-title" onclick="toggleSection(this)">2. 바디바디 UTM 구조 (실전 적용)</h2>
+  <div class="section-content">
+    <h3 class="subsection-title">메타 광고 표준 구조</h3>
+    <div class="code-block">
+utm_source = <span class="highlight-success">meta</span> (고정)
+utm_medium = <span class="highlight-success">cpc</span> (고정)
+utm_campaign = [캠페인명] (자동 생성)
+utm_content = [광고명] (자동 생성)
+    </div>
+
+    <h3 class="subsection-title">실전 예시</h3>
+    <div style="background: #f5f5f7; padding: 20px; border-radius: 12px; margin: 16px 0;">
+      <strong>원본 URL:</strong><br>
+      <div class="code-block">
+https://barybody.com/product/detail.html?product_no=123&cate_no=229
+      </div>
+
+      <div style="text-align: center; font-size: 24px; margin: 16px 0;">⬇️ UTM 파라미터 추가</div>
+
+      <strong>최종 UTM URL:</strong><br>
+      <div class="code-block">
+https://barybody.com/product/detail.html?product_no=123&cate_no=229
+&<span class="highlight-success">utm_source=meta</span>
+&<span class="highlight-success">utm_medium=cpc</span>
+&<span class="highlight-success">utm_campaign=260206_판매_캠페인_새해_릴렉스틱</span>
+&<span class="highlight-success">utm_content=릴렉스틱_영상_신년특가_일반</span>
+      </div>
+    </div>
+
+    <h3 class="subsection-title">제품 판매가 표 (30개 제품)</h3>
+    <input type="text" class="search-box" placeholder="제품명 검색..." onkeyup="searchProducts(this)">
+    <table id="productTable">
+      <thead>
+        <tr>
+          <th>제품명</th>
+          <th>판매가 (원)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>릴렉스틱오리지널</td><td>49,000</td></tr>
+        <tr><td>릴렉스틱롱</td><td>59,000</td></tr>
+        <tr><td>릴렉스틱숏</td><td>39,000</td></tr>
+        <tr><td>릴렉스틱볼</td><td>29,900</td></tr>
+        <tr><td>올인원마사지기</td><td>35,900</td></tr>
+        <tr><td>슬림벨트v2</td><td>99,000</td></tr>
+        <tr><td>허리보호대</td><td>23,900</td></tr>
+        <tr><td>땅콩버터</td><td>9,900</td></tr>
+        <tr><td>스탭퍼</td><td>99,000</td></tr>
+        <tr><td>폴딩요가매트</td><td>39,000</td></tr>
+        <tr><td>필라테스바</td><td>36,900</td></tr>
+        <tr><td>힙앤래그</td><td>24,900</td></tr>
+        <tr><td>점핑큐브</td><td>86,000</td></tr>
+        <tr><td>브이페이스</td><td>89,000</td></tr>
+        <tr><td>단식세트</td><td>39,000</td></tr>
+        <tr><td>폼롤러</td><td>29,000</td></tr>
+        <tr><td>와이드요가매트</td><td>29,900</td></tr>
+        <tr><td>포인트링</td><td>9,900</td></tr>
+        <tr><td>암밴드EMS</td><td>29,900</td></tr>
+        <tr><td>EMS허리마사지기</td><td>139,000</td></tr>
+        <tr><td>EMS손목마사지기</td><td>89,000</td></tr>
+        <tr><td>땀복레깅스</td><td>59,900</td></tr>
+        <tr><td>핸디마사지건</td><td>149,000</td></tr>
+        <tr><td>허리마사지기</td><td>139,000</td></tr>
+        <tr><td>그래놀라</td><td>-</td></tr>
+        <tr><td>알파CD</td><td>-</td></tr>
+        <tr><td>점핑큐브커버</td><td>-</td></tr>
+        <tr><td>손목마사지기</td><td>-</td></tr>
+        <tr><td>릴렉스틱+포인트링세트</td><td>-</td></tr>
+        <tr><td>쇼핑백</td><td>-</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ========== 섹션 3: UTM 생성기 사용법 ========== -->
+<div class="section">
+  <h2 class="section-title" onclick="toggleSection(this)">3. 캠페인명 및 UTM 생성기 사용법 (단계별 가이드)</h2>
+  <div class="section-content">
+    <div class="flow-chart">
+      <div class="flow-step" style="background: #e3f2fd;">
+        <strong>Step 1: 생성자 선택</strong><br>
+        본인 이름 선택
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step" style="background: #f3e5f5;">
+        <strong>Step 2: 캠페인명 생성</strong><br>
+        날짜, 목표, 예산유형, 키워드, 제품 선택<br>
+        <small>예시: 260206_판매_캠페인_새해_릴렉스틱</small>
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step" style="background: #e8f5e9;">
+        <strong>Step 3: 광고그룹명 생성</strong><br>
+        연령, 성별, 타겟팅 선택<br>
+        <small>예시: 2540_여성_어드밴티지</small>
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step" style="background: #fff3e0;">
+        <strong>Step 4: 광고명 생성</strong><br>
+        소재형태, 소구점, 파트너십 선택<br>
+        <small>예시: 릴렉스틱_영상_신년특가_일반</small>
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step" style="background: #fce4ec;">
+        <strong>Step 5: UTM URL 생성</strong><br>
+        제품 링크만 입력<br>
+        나머지는 자동 생성!
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step" style="background: #e0f7fa;">
+        <strong>Step 6: 복사 및 저장</strong><br>
+        전체 복사 → 메타 광고에 붙여넣기<br>
+        시트에 저장
+      </div>
+    </div>
+
+    <div class="highlight-success" style="padding: 16px; border-radius: 8px; margin-top: 20px;">
+      <strong>핵심 포인트:</strong> 제품 링크만 입력하면 UTM 파라미터는 자동으로 생성됩니다!
+    </div>
+  </div>
+</div>
+
+<!-- ========== 섹션 4: FAQ ========== -->
+<div class="section">
+  <h2 class="section-title" onclick="toggleSection(this)">4. FAQ (자주 묻는 질문)</h2>
+  <div class="section-content">
+    <div class="faq-item" onclick="toggleFAQ(this)">
+      <div class="faq-question">
+        Q1. UTM과 쿠폰 코드의 차이는? <span>▼</span>
+      </div>
+      <div class="faq-answer">
+        <strong>쿠폰 코드:</strong> 사용자가 직접 입력<br>
+        <strong>UTM:</strong> URL에 자동 포함<br>
+        둘 다 유입 경로를 추적하지만, UTM이 훨씬 정확하고 자동화됩니다!
+      </div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFAQ(this)">
+      <div class="faq-question">
+        Q2. 같은 UTM URL을 여러 광고에 사용하면? <span>▼</span>
+      </div>
+      <div class="faq-answer">
+        <span class="highlight-danger">❌ 절대 안 됩니다!</span><br>
+        광고별 성과 구분이 불가능해집니다. 반드시 광고마다 다른 UTM URL을 사용하세요.
+      </div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFAQ(this)">
+      <div class="faq-question">
+        Q3. 제품 추가/삭제 시 어떻게 하나요? <span>▼</span>
+      </div>
+      <div class="faq-answer">
+        캠페인명 생성기에서 제품 선택만 변경하면 자동으로 반영됩니다!
+      </div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFAQ(this)">
+      <div class="faq-question">
+        Q4. GA4가 없으면 성과 측정 못 하나요? <span>▼</span>
+      </div>
+      <div class="faq-answer">
+        아니요! 현재는 메타 API + 카페24 크롤링으로 충분히 측정 가능합니다. GA4는 미래 계획이에요.
+      </div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFAQ(this)">
+      <div class="faq-question">
+        Q5. UTM URL이 너무 긴데 단축해도 되나요? <span>▼</span>
+      </div>
+      <div class="faq-answer">
+        <span class="highlight-danger">⚠️ 권장하지 않습니다.</span><br>
+        URL 단축 시 추적 정확도가 저하될 수 있습니다. 긴 URL이지만 그대로 사용하세요!
+      </div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFAQ(this)">
+      <div class="faq-question">
+        Q6. 구글 애즈, 크리테오, 네이버도 같은 구조인가요? <span>▼</span>
+      </div>
+      <div class="faq-answer">
+        <span class="highlight-success">✅ 네! utm_source만 변경하면 모든 플랫폼 호환됩니다!</span><br>
+        <ul style="margin-top: 8px;">
+          <li>메타: utm_source=meta</li>
+          <li>구글: utm_source=google</li>
+          <li>크리테오: utm_source=criteo</li>
+          <li>네이버: utm_source=naver</li>
+          <li>카카오: utm_source=kakao</li>
+        </ul>
+        나머지 구조(campaign, content)는 완전히 동일!
+      </div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFAQ(this)">
+      <div class="faq-question">
+        Q7. 제품별 ROAS가 음수(-)면? <span>▼</span>
+      </div>
+      <div class="faq-answer">
+        해당 제품 광고를 중단하거나 소재/타겟팅 개선이 필요합니다.<br>
+        ROAS 1.0 미만은 적자를 의미합니다!
+      </div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFAQ(this)">
+      <div class="faq-question">
+        Q8. 메타 광고 관리자에서 UTM 확인 방법? <span>▼</span>
+      </div>
+      <div class="faq-answer">
+        광고 > 광고 관리자 > URL 파라미터 확인<br>
+        여기서 utm_source, utm_medium, utm_campaign, utm_content를 모두 볼 수 있습니다.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="text-align: center; padding: 40px 0; color: #86868b;">
+  <p>바디바디 퍼포먼스 마케팅 팀 © 2026</p>
+  <p style="font-size: 14px; margin-top: 8px;">궁금한 점이 있으면 팀원들에게 물어보세요!</p>
+</div>
+
+</body>
+</html>
